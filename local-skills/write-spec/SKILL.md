@@ -26,7 +26,7 @@ Interview the user until you reach a **complete shared understanding** of the fe
 
 **If no argument was provided**, ask: "Which feature would you like to spec out?" and list features with status "Roadmap" from INDEX.md.
 
-**If the feature already has a spec** (`features/PROJ-X-*/spec.md` exists): ask whether to revise it. Revisions are logged in the Decision Log.
+**If the feature already has a spec** (`features/PROJ-X-*/spec.md` exists): ask whether to revise it. A revision follows the change process below.
 
 ## Interview Phase
 
@@ -62,6 +62,20 @@ The factory tests every single criterion. If a criterion is not directly testabl
 
 Present the draft spec to the user. Apply feedback, then save.
 
+## Revising an Existing Spec (Change Request)
+`spec.md` always describes the CURRENT target state. History lives in the spec's "Änderungshistorie", in `design.md` and in `CHANGELOG.md`. Every change builds on the current version.
+
+1. **Check impact first:** Which other features are affected (`features/INDEX.md`, dependencies, `docs/data-model.md`)? Name them in the change history entry.
+2. **New function instead of a change?** If the request is really a new capability, propose a new PROJ-ID with a dependency instead of inflating this spec.
+3. **Bump the version:** `**Version:** vN` → v(N+1), set `**Zuletzt geändert:**` to today.
+4. **Stable numbering:** AK and EC numbers are never reassigned.
+   - new: next free number, suffix `(neu in vN)`
+   - changed: same number, suffix `(geändert in vN)`
+   - removed: strike through with reason, e.g. `~~AK-3: …~~ (entfällt ab vN: Grund)`
+5. **Log it:** add a row at the TOP of "Änderungshistorie": `| vN | YYYY-MM-DD | Änderung (geänderte AK/EC-Nummern, betroffene Features) | Grund | Issue |`
+6. **Update INDEX.md:** set column "Version" to vN. Keep the status as is.
+7. **Handoff hint:** for `/to-factory`, the issue title is `PROJ-X vN: <Kurzbeschreibung der Änderung>`, and the issue body contains the line `Änderung: v(N-1) → vN` plus the changed AK numbers.
+
 ## Feature Granularity (Single Responsibility)
 Each spec = ONE testable, deployable unit. Split when it can be tested or deployed independently, targets a different user role, or is a separate screen.
 
@@ -77,20 +91,23 @@ Update `features/INDEX.md`:
 
 Nächste freie ID: PROJ-4
 
-| ID | Feature | Status | Ordner |
-|----|---------|--------|--------|
-| PROJ-3 | Genre-Sortierung | Planned | features/PROJ-3-genre-sortierung/ |
+| ID | Feature | Status | Version | Ordner |
+|----|---------|--------|---------|--------|
+| PROJ-3 | Genre-Sortierung | Planned | v1 | features/PROJ-3-genre-sortierung/ |
+| PROJ-4 | Genre-Filter | Roadmap | – | |
 ```
-Status of the new feature: `Planned`. Increase "Nächste freie ID".
+New spec: status `Planned`, version `v1` (replaces `–`), increase "Nächste freie ID". Revision: version `vN`, status unchanged. If the table has no "Version" column yet, add it (features with a spec: `v1`, Roadmap features: `–`).
 
 ## Checklist Before Completion
+- [ ] Header has `**Version:** vN` and `**Zuletzt geändert:**`; "Änderungshistorie" has a row for this version
 - [ ] User stories defined
 - [ ] Every acceptance criterion numbered (AK-x), Given/When/Then, testable
 - [ ] Edge cases documented (EC-x)
 - [ ] Out of Scope filled in
 - [ ] Product Decisions logged with rationale
 - [ ] File saved to `features/PROJ-X-feature-name/spec.md`
-- [ ] `features/INDEX.md` updated
+- [ ] `features/INDEX.md` updated (status, version)
+- [ ] Revision only: AK/EC numbers stable, changes marked `(neu in vN)` / `(geändert in vN)` / struck through, affected features named
 - [ ] User has reviewed and approved the spec
 
 ## Handoff
@@ -99,4 +116,5 @@ Status of the new feature: `Planned`. Increase "Nächste freie ID".
 ## Git Commit
 ```
 docs(PROJ-X): Spec für [Feature-Name]
+docs(PROJ-X): Spec vN – [Kurzbeschreibung der Änderung]
 ```

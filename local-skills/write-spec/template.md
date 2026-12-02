@@ -1,7 +1,9 @@
 # PROJ-X: Feature-Name
 
 **Status:** Planned
+**Version:** v1
 **Erstellt:** YYYY-MM-DD
+**Zuletzt geändert:** YYYY-MM-DD
 
 ## Abhängigkeiten
 - Keine
@@ -27,3 +29,8 @@
 
 ## Product Decisions
 - _Entscheidung_: _Begründung_ (YYYY-MM-DD)
+
+## Änderungshistorie
+| Version | Datum | Änderung | Grund | Issue |
+|---------|-------|----------|-------|-------|
+| v1 | YYYY-MM-DD | Erste Fassung | – | – |
