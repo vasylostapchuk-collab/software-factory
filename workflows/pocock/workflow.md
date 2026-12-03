@@ -21,7 +21,7 @@ Baut auf den Skills aus [mattpocock/skills](https://github.com/mattpocock/skills
 - **Prüfung** (eigener Lauf, entwickelt nichts): Ist das Issue eine vollständige Spec bzw. ein klarer Bug? Testbar, widerspruchsfrei, im Stack? Bei Freigabe Testszenarien nach `/scenarios/scenarios.md` (außerhalb des Repos).
 - **Bau** (die Factory ruft die Skills nacheinander auf, jeder Schritt mit frischem Kontext):
   1. Schritt **Architektur** → `/to-tickets` (ohne Rückfrage an den Menschen; Zerlegung als Info-Kommentar ins Spec-Issue)
-  2. Schritt **Umsetzung** → `/implement-spec` auf dem Branch `factory/<nummer>` (Sub-Agents, `/tdd`, `/code-review`), Entwurfs-PR
+  2. Schritt **Umsetzung** → `/implement-spec` auf dem Branch `factory/<nummer>` (Tickets nacheinander direkt im Branch, ohne Sub-Agents und Worktrees; je Ticket `/tdd`, Checks, Commit und Push; am Ende einmal `/code-review`), Entwurfs-PR
   3. Schritt **Tests** → Abschluss: `factory-verify` auf dem gepushten Stand, PR-Text nach `/pr`, Meldung `built`
 - **Abnahme** (eigener Lauf, neuer Agent): Spec-Issue, Akzeptanzkriterien der Tickets und Testszenarien im Browser prüfen. Bestanden → **Review**, sonst zurück in den Bau (max. 2 Runden, danach Review mit „Abnahme nicht bestanden“).
 - **Rückgabe, Änderungswunsch, erneuter Versuch:** `/implement` mit den Befunden auf demselben Branch, dann wieder Abschluss.
