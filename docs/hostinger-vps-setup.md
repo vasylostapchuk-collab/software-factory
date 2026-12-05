@@ -265,6 +265,7 @@ Die Konfiguration liegt in `/etc/software-factory/config.json`. Die wichtigsten 
 | Feld | Standard | Bedeutung |
 |---|---|---|
 | `maxParallel` | `2` | Wie viele Agent-Läufe gleichzeitig laufen (Prüfung, Entwicklung, Abnahme, Verbesserung), über alle Repos zusammen |
+| `maxPerRepo` | `0` (keine Grenze) | Höchstens so viele Läufe gleichzeitig je Repo. Mit `1` laufen die Issues eines Projekts nacheinander, mehrere Projekte aber parallel |
 | `model` | `opus` | Modell für alle Agents |
 | `jobTimeoutMinutes` | `90` | Danach wird ein Lauf abgebrochen |
 | `containerMemory` | `3g` | Arbeitsspeicher pro Agent-Container |

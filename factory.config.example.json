@@ -4,6 +4,7 @@
   ],
   "label": "factory",
   "maxParallel": 2,
+  "maxPerRepo": 0,
   "model": "opus",
   "workflow": "starter-kit",
   "pollSeconds": 60,

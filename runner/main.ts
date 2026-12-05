@@ -14,6 +14,8 @@ export type Config = {
   label: string;
   /** Wie viele Agent-Läufe gleichzeitig, über alle Phasen und Repos (Prüfung, Bau, Abnahme, Verbesserung) */
   maxParallel: number;
+  /** Höchstens so viele Läufe gleichzeitig je Repo (z. B. 1: Issues eines Projekts laufen nacheinander). Standard: keine eigene Grenze */
+  maxPerRepo?: number;
   model: string;
   workflow: string;
   pollSeconds: number;
@@ -665,6 +667,11 @@ async function lostJob(cfg: Config, repo: string, issue: Issue): Promise<boolean
   return false;
 }
 
+/** Ist das Repo an seiner Grenze `maxPerRepo`? Ohne Grenze (0 oder nicht gesetzt) nie. */
+export function repoAtLimit(cfg: Pick<Config, "maxPerRepo">, runningInRepo: number): boolean {
+  return !!cfg.maxPerRepo && cfg.maxPerRepo > 0 && runningInRepo >= cfg.maxPerRepo;
+}
+
 async function tickRepo(cfg: Config, repo: string, containers: Container[], slots: { free: number }) {
   const issues: Issue[] = (await listOpenIssues(cfg, repo))
     // Sub-Issues (z. B. Tickets aus /to-tickets) sind Teil ihrer Spec und keine eigenen Aufgaben
@@ -699,6 +706,9 @@ async function tickRepo(cfg: Config, repo: string, containers: Container[], slot
       log("job:done", { repo, issue: issue.number });
     }
   }
+
+  // Laufende Jobs dieses Repos (für maxPerRepo); gestoppte Jobs von oben zählen nicht mehr
+  let runningInRepo = containers.filter((c) => c.repo === repo && openNumbers.has(c.issue)).length;
 
   for (const issue of issues) {
     const status = stageOf(issue);
@@ -741,6 +751,8 @@ async function tickRepo(cfg: Config, repo: string, containers: Container[], slot
     if (!phase) continue;
     // Ein gemeinsamer Platz-Pool für alle Phasen. Ohne freien Platz bleibt das Issue in seinem Status und kommt beim nächsten Durchlauf dran.
     if (slots.free <= 0) continue;
+    // Platz je Repo: Ist das Repo voll, wartet das Issue in seinem Status auf den nächsten Durchlauf
+    if (repoAtLimit(cfg, runningInRepo)) continue;
     if (lost && !(await lostJob(cfg, repo, issue))) continue;
 
     if (phase === "accept") {
@@ -753,6 +765,7 @@ async function tickRepo(cfg: Config, repo: string, containers: Container[], slot
       await launch(cfg, repo, issue, phase, mode, prUrl);
     }
     slots.free--;
+    runningInRepo++;
   }
 
   await syncPreviews(cfg, repo, issues).catch((e) => log("preview:error", { repo, error: String(e) }));

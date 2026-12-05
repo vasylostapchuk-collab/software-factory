@@ -8,7 +8,7 @@ import { mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFileSync, lstat
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  buildPrompt, caddyConfig, humanCommentsSinceFactory, lastFactoryMarker, readJobFile, redact,
+  buildPrompt, caddyConfig, humanCommentsSinceFactory, lastFactoryMarker, readJobFile, redact, repoAtLimit,
   reworksSinceApproval, setFactoryLogin, writeJobFile, type Config,
 } from "./main.ts";
 
@@ -19,6 +19,19 @@ const cfg = (extra: Partial<Config> = {}): Config => ({
 });
 const c = (login: string, body: string) => ({ author: { login }, body, createdAt: "2026-11-11T10:00:00Z" });
 const issue = (comments: any[]) => ({ number: 7, title: "T", body: "B", url: "u", labels: [], comments });
+
+// ---------- Plätze je Repo ----------
+
+test("maxPerRepo: ohne Grenze ist ein Repo nie voll", () => {
+  assert.equal(repoAtLimit({}, 5), false);
+  assert.equal(repoAtLimit({ maxPerRepo: 0 }, 5), false);
+});
+
+test("maxPerRepo: 1 lässt je Repo nur einen Lauf zu", () => {
+  assert.equal(repoAtLimit({ maxPerRepo: 1 }, 0), false);
+  assert.equal(repoAtLimit({ maxPerRepo: 1 }, 1), true);
+  assert.equal(repoAtLimit({ maxPerRepo: 2 }, 1), false);
+});
 
 // ---------- Dateien aus dem Job-Ordner ----------
 
